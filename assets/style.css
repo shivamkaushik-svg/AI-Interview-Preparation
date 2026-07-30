@@ -1,0 +1,219 @@
+/* ==============================
+   Global Style
+============================== */
+
+body {
+
+    font-family: 'Segoe UI', sans-serif;
+
+}
+
+
+/* Main Container */
+
+.main {
+
+    background: #f8fafc;
+
+}
+
+
+
+/* ==============================
+   Header
+============================== */
+
+
+h1 {
+
+    font-weight: 800 !important;
+
+    color: #1e3a8a;
+
+}
+
+
+h2 {
+
+    color: #2563eb;
+
+}
+
+
+h3 {
+
+    color: #1e40af;
+
+}
+
+
+
+/* ==============================
+   Cards
+============================== */
+
+
+.custom-card {
+
+
+    background: white;
+
+    padding: 25px;
+
+    border-radius: 20px;
+
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+
+    margin-bottom:20px;
+
+}
+
+
+
+/* ==============================
+   Buttons
+============================== */
+
+
+.stButton button {
+
+
+    width:100%;
+
+    background: linear-gradient(
+        135deg,
+        #2563eb,
+        #1d4ed8
+    );
+
+
+    color:white;
+
+
+    border-radius:30px;
+
+
+    padding:12px;
+
+
+    font-weight:700;
+
+
+    border:none;
+
+
+}
+
+
+
+.stButton button:hover {
+
+
+    background:linear-gradient(
+
+        135deg,
+
+        #1d4ed8,
+
+        #1e40af
+
+    );
+
+
+    transform:scale(1.02);
+
+
+}
+
+
+
+/* ==============================
+   Input Box
+============================== */
+
+
+input {
+
+
+    border-radius:15px !important;
+
+}
+
+
+
+/* ==============================
+   File Upload
+============================== */
+
+
+[data-testid="stFileUploader"] {
+
+
+    background:white;
+
+    padding:20px;
+
+    border-radius:20px;
+
+    box-shadow:0 5px 20px rgba(0,0,0,0.08);
+
+}
+
+
+
+/* ==============================
+   Metrics
+============================== */
+
+
+[data-testid="metric-container"] {
+
+
+    background:white;
+
+    padding:20px;
+
+    border-radius:20px;
+
+
+    box-shadow:0 5px 20px rgba(0,0,0,0.08);
+
+
+}
+
+
+
+/* ==============================
+   Sidebar
+============================== */
+
+
+section[data-testid="stSidebar"] {
+
+
+    background:#0f172a;
+
+}
+
+
+
+section[data-testid="stSidebar"] * {
+
+
+    color:white;
+
+}
+
+
+
+/* ==============================
+   Success Box
+============================== */
+
+
+.stAlert {
+
+
+    border-radius:15px;
+
+}
