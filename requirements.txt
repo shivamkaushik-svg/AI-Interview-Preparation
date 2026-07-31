@@ -16,3 +16,4 @@ python-dotenv==1.0.1
 # Speech to Text
 SpeechRecognition==3.10.4
 sounddevice==0.5.1
+pyttsx3==2.98
