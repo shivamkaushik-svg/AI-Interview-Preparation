@@ -6,7 +6,6 @@
 from groq import Groq
 
 from config import GROQ_API_KEY, GROQ_MODEL
-
 from database import get_previous_questions
 
 
@@ -25,16 +24,23 @@ client = Groq(
 
 def generate_ai_question(subject, level="Medium"):
 
-    # Get previous questions
-    previous_questions = get_previous_questions(subject)
+    try:
+
+        # Check API Key
+        if not GROQ_API_KEY:
+            return "Error: GROQ_API_KEY is missing. Please add it in Render Environment Variables."
 
 
-    previous_text = "\n".join(
-        previous_questions[-15:]
-    )
+        # Get previous questions
+        previous_questions = get_previous_questions(subject)
 
 
-    prompt = f"""
+        previous_text = "\n".join(
+            previous_questions[-15:]
+        )
+
+
+        prompt = f"""
 You are a professional technical interviewer.
 
 Generate ONE unique interview question.
@@ -48,9 +54,7 @@ Difficulty Level:
 Previous Questions:
 {previous_text}
 
-
 Rules:
-
 - Do not repeat previous questions.
 - Generate a completely new question.
 - Question should be practical.
@@ -59,8 +63,6 @@ Rules:
 - Return ONLY the question.
 """
 
-
-    try:
 
         print("Connecting to Groq API...")
         print("Model:", GROQ_MODEL)
@@ -71,20 +73,17 @@ Rules:
             model=GROQ_MODEL,
 
             messages=[
-
                 {
                     "role": "user",
                     "content": prompt
                 }
-
             ],
 
             temperature=1.0
         )
 
 
-        print("Response received:")
-        print(response)
+        print("Response received")
 
 
         question = (
@@ -103,4 +102,4 @@ Rules:
 
         print("GROQ ERROR:", e)
 
-        return f"Error: {e}"
+        return f"Connection Error: {str(e)}"
