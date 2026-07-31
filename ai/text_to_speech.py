@@ -1,5 +1,5 @@
-import pyttsx3
-import threading
+from gtts import gTTS
+import uuid
 
 
 # ==================================
@@ -7,76 +7,44 @@ import threading
 # ==================================
 
 def speak_text(text):
-
     """
     Convert AI feedback/question into voice
+    using Google Text To Speech
     """
 
     try:
 
-        def run_speech():
-
-            engine = pyttsx3.init()
-
-
-            # Speaking Speed
-
-            engine.setProperty(
-                "rate",
-                150
-            )
+        if not text:
+            return {
+                "success": False,
+                "message": "No text provided"
+            }
 
 
-            # Volume
-
-            engine.setProperty(
-                "volume",
-                1.0
-            )
+        # Unique audio filename
+        filename = f"speech_{uuid.uuid4().hex}.mp3"
 
 
-            # Select Voice
-
-            voices = engine.getProperty(
-                "voices"
-            )
-
-
-            if len(voices) > 0:
-
-                engine.setProperty(
-                    "voice",
-                    voices[0].id
-                )
-
-
-            engine.say(
-                text
-            )
-
-
-            engine.runAndWait()
-
-
-
-        # Run separately (Streamlit friendly)
-
-        thread = threading.Thread(
-            target=run_speech
+        # Generate speech
+        tts = gTTS(
+            text=text,
+            lang="en",
+            slow=False
         )
 
-        thread.start()
+
+        # Save audio file
+        tts.save(filename)
 
 
         return {
             "success": True,
-            "message": "Speech started"
+            "message": "Speech generated successfully",
+            "file": filename
         }
 
 
-
     except Exception as e:
-
 
         return {
             "success": False,
