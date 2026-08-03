@@ -1,7 +1,7 @@
 from utils.sidebar import show_sidebar
 
 show_sidebar()
-import streamlit as st
+import streamlit as sts
 import os
 import time
 import streamlit as st

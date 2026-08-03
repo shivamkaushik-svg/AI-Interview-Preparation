@@ -1,131 +1,214 @@
-import streamlit as st
+import os
 
-from utils.sidebar import show_sidebar
+# Render OpenGL issue fix
+os.environ["LIBGL_ALWAYS_SOFTWARE"] = "1"
+os.environ["GLOG_minloglevel"] = "2"
 
-from ai.confidence_analyzer import analyze_confidence
 
-
-
-# =========================
-# Page Configuration
-# =========================
-
-st.set_page_config(
-    page_title="Confidence Analysis",
-    page_icon="🎥",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
-
+import cv2
+import mediapipe as mp
 
 
 # =========================
-# Sidebar
+# MediaPipe Face Detection
 # =========================
 
-show_sidebar()
-
-
-
-# =========================
-# Title
-# =========================
-
-st.title(
-    "🎥 AI Confidence Analyzer"
-)
-
-
-st.write(
-    "Analyze your eye contact and interview confidence using AI."
-)
-
+mp_face_detection = mp.solutions.face_detection
 
 
 # =========================
-# Analysis Settings
+# Confidence Analyzer
 # =========================
 
-st.divider()
+def analyze_confidence(video_path, duration, progress):
+
+    try:
+
+        face_detector = mp_face_detection.FaceDetection(
+            model_selection=0,
+            min_detection_confidence=0.5
+        )
 
 
-duration = st.slider(
-    "⏱️ Analysis Time (Seconds)",
-    min_value=10,
-    max_value=60,
-    value=20
-)
+        # Open uploaded video
+        cap = cv2.VideoCapture(video_path)
+
+
+        if not cap.isOpened():
+
+            return {
+
+                "score": 0,
+
+                "face_detection": 0,
+
+                "message":
+                "Unable to open video file."
+
+            }
+
+
+        fps = cap.get(
+            cv2.CAP_PROP_FPS
+        )
+
+
+        if fps <= 0:
+
+            fps = 25
+
+
+        max_frames = int(
+            fps * duration
+        )
+
+
+        total_frames = 0
+
+        detected_frames = 0
 
 
 
-# =========================
-# Start Analysis
-# =========================
+        # =========================
+        # Analyze Frames
+        # =========================
 
-if st.button(
-    "🎥 Start Camera Analysis",
-    use_container_width=True
-):
-
-    frame = st.empty()
+        while cap.isOpened() and total_frames < max_frames:
 
 
-    with st.spinner(
-        "Analyzing your confidence..."
-    ):
+            ret, frame = cap.read()
 
 
-        try:
+            if not ret:
 
-            result = analyze_confidence(
-                duration,
-                frame
+                break
+
+
+
+            # Convert BGR -> RGB
+
+            rgb_frame = cv2.cvtColor(
+                frame,
+                cv2.COLOR_BGR2RGB
             )
 
 
-            st.success(
-                "✅ Analysis Completed"
+            results = face_detector.process(
+                rgb_frame
             )
 
 
-            st.divider()
+            if results.detections:
+
+                detected_frames += 1
 
 
-            col1, col2 = st.columns(2)
+
+            total_frames += 1
 
 
-            with col1:
 
-                st.metric(
-                    "🎯 Confidence Score",
-                    f"{result['score']}%"
+            # Streamlit progress update
+
+            if progress:
+
+                progress.text(
+                    f"Analyzing frames: {total_frames}/{max_frames}"
                 )
 
 
-            with col2:
 
-                st.metric(
-                    "👤 Face Visibility",
-                    f"{result['face_detection']}%"
-                )
+        cap.release()
+
+        face_detector.close()
 
 
 
-            st.divider()
+        # =========================
+        # Calculate Score
+        # =========================
+
+        if total_frames == 0:
 
 
-            st.subheader(
-                "💡 AI Feedback"
+            return {
+
+                "score": 0,
+
+                "face_detection": 0,
+
+                "message":
+                "No frames detected in video."
+
+            }
+
+
+
+        face_visibility = int(
+
+            (detected_frames / total_frames)
+            * 100
+
+        )
+
+
+        confidence_score = int(
+
+            face_visibility * 0.9
+
+        )
+
+
+
+        if confidence_score >= 80:
+
+
+            message = (
+                "Excellent confidence! "
+                "Maintain your eye contact and posture."
             )
 
 
-            st.info(
-                result["message"]
+        elif confidence_score >= 50:
+
+
+            message = (
+                "Good performance. "
+                "Try improving eye contact and facial expressions."
             )
 
 
-        except Exception as e:
+        else:
 
-            st.error(
-                f"Analysis Error: {e}"
+
+            message = (
+                "Low confidence detected. "
+                "Practice speaking clearly and maintain eye contact."
             )
+
+
+
+        return {
+
+
+            "score":
+            min(confidence_score,100),
+
+
+            "face_detection":
+            face_visibility,
+
+
+            "message":
+            message
+
+        }
+
+
+
+    except Exception as e:
+
+
+        raise Exception(
+            str(e)
+        )
