@@ -1,0 +1,12 @@
+Binary file [35mai/__pycache__/answer_evaluator.cpython-311.pyc[m matches
+Binary file [35mai/__pycache__/answer_evaluator.cpython-313.pyc[m matches
+Binary file [35mai/__pycache__/question_generator.cpython-311.pyc[m matches
+Binary file [35mai/__pycache__/question_generator.cpython-313.pyc[m matches
+[35mai/answer_evaluator.py[m[36m:[mfrom config import [1;31mGROQ_API_KEY[m, GROQ_MODEL
+[35mai/answer_evaluator.py[m[36m:[m    api_key=[1;31mGROQ_API_KEY[m
+[35mai/question_generator.py[m[36m:[mfrom config import [1;31mGROQ_API_KEY[m, GROQ_MODEL
+[35mai/question_generator.py[m[36m:[m    api_key=[1;31mGROQ_API_KEY[m
+[35mai/question_generator.py[m[36m:[m        if not [1;31mGROQ_API_KEY[m:
+[35mai/question_generator.py[m[36m:[m            return "Error: [1;31mGROQ_API_KEY[m is missing. Please add it in Render Environment Variables."
+[35mconfig.py[m[36m:[m[1;31mGROQ_API_KEY[m = os.getenv(
+[35mconfig.py[m[36m:[m    "[1;31mGROQ_API_KEY[m",
