@@ -22,3 +22,4 @@ SpeechRecognition==3.10.4
 
 # Text To Speech (Render compatible)
 gTTS==2.5.4
+mediapipe==0.10.21
