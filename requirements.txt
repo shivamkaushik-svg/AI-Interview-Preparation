@@ -17,9 +17,12 @@ groq==0.31.0
 httpx==0.27.2
 python-dotenv==1.0.1
 
-# Speech To Text
 SpeechRecognition==3.10.4
 
-# Text To Speech (Render compatible)
 gTTS==2.5.4
-mediapipe==0.10.21
+
+opencv-python-headless==4.10.0.84
+mediapipe==0.10.35
+
+streamlit-webrtc
+av
