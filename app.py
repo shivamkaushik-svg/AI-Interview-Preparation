@@ -1,10 +1,15 @@
 import streamlit as st
+from utils.sidebar import show_sidebar
+
+show_sidebar()
 from database import create_tables
 from config import APP_NAME, APP_VERSION
+
 
 # ----------------------------
 # Page Configuration
 # ----------------------------
+
 st.set_page_config(
     page_title=APP_NAME,
     page_icon="🤖",
@@ -12,116 +17,241 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+
+# ----------------------------
 # Create Database
+# ----------------------------
+
 create_tables()
+
 
 # ----------------------------
 # Custom CSS
 # ----------------------------
-st.markdown("""
-<style>
 
-.main-title{
-    text-align:center;
-    font-size:50px;
-    font-weight:bold;
-    color:#2563EB;
-}
+st.markdown(
+    """
+    <style>
 
-.sub-title{
-    text-align:center;
-    font-size:20px;
-    color:#6B7280;
-}
+    h1{
+        font-weight:800;
+    }
 
-.feature-box{
-    background:#f8f9fa;
-    border-radius:15px;
-    padding:20px;
-    margin-top:10px;
-    border:1px solid #e5e7eb;
-    text-align:center;
-}
+    .footer{
+        text-align:center;
+        color:gray;
+        padding:20px;
+    }
 
-.footer{
-    text-align:center;
-    color:gray;
-    margin-top:50px;
-}
+    </style>
+    """,
+    unsafe_allow_html=True
+)
 
-</style>
-""", unsafe_allow_html=True)
+
+# ----------------------------
+# Session State
+# ----------------------------
+
+if "logged_in" not in st.session_state:
+    st.session_state.logged_in = False
+
+
 
 # ----------------------------
 # Sidebar
 # ----------------------------
+
 with st.sidebar:
 
     st.title("🤖 AI Interview")
 
-    st.write("Version:", APP_VERSION)
+    st.write(
+        "Version:",
+        APP_VERSION
+    )
+
 
     st.divider()
 
-    st.info("""
-Use the Pages menu to navigate.
 
-• Register
+    # ----------------------------
+    # Home
+    # ----------------------------
 
-• Login
+    st.subheader("🏠 Navigation")
 
-• Dashboard
 
-• Resume Analysis
+    st.page_link(
+        "app.py",
+        label="🏠 Home"
+    )
 
-• Mock Interview
-""")
+
+    st.divider()
+
+
+
+    # ----------------------------
+    # User
+    # ----------------------------
+
+    st.subheader("👤 User Account")
+
+
+    st.page_link(
+        "pages/Login.py",
+        label="👤 User Login"
+    )
+
+
+    st.page_link(
+        "pages/Register.py",
+        label="📝 User Register"
+    )
+
+
+
+    st.divider()
+
+
+
+    # ----------------------------
+    # Interview System
+    # ----------------------------
+
+    st.subheader("🎓 Interview System")
+
+
+    st.page_link(
+        "pages/Dashboard.py",
+        label="📊 Dashboard"
+    )
+
+
+    st.page_link(
+        "pages/Resume_Analysis.py",
+        label="📄 Resume Analysis"
+    )
+
+
+    st.page_link(
+        "pages/Mock_Interview.py",
+        label="🎤 Mock Interview"
+    )
+
+
+    st.page_link(
+        "pages/Interview_History.py",
+        label="📈 Interview History"
+    )
+
+
+    st.page_link(
+        "pages/Feedback.py",
+        label="⭐ Feedback"
+    )
+
+
+    st.page_link(
+        "pages/Profile.py",
+        label="👤 Profile"
+    )
+
+
+
+    st.divider()
+
+
+
+    # ----------------------------
+    # Admin Panel
+    # ----------------------------
+
+    st.subheader("👑 Admin Panel")
+
+
+    st.page_link(
+        "pages/Admin.py",
+        label="👑 Admin Login"
+    )
+
+
+    st.page_link(
+        "pages/admin_register.py",
+        label="🔐 Admin Register"
+    )
+
+
+
+    st.divider()
+
+
 
 # ----------------------------
 # Header
 # ----------------------------
-st.markdown(
-    "<h1 class='main-title'>AI Interview Preparation System</h1>",
-    unsafe_allow_html=True
-)
 
 st.markdown(
-    "<p class='sub-title'>Prepare Smarter • Improve Skills • Crack Interviews</p>",
-    unsafe_allow_html=True
+    "# 🤖 AI Interview Preparation System"
 )
+
+
+st.markdown(
+    "### Prepare Smarter • Improve Skills • Crack Interviews"
+)
+
 
 st.write("")
+
+
 
 # ----------------------------
 # Hero Section
 # ----------------------------
+
 left, right = st.columns([2,1])
+
 
 with left:
 
     st.subheader("🚀 Welcome")
 
-    st.write("""
-This platform helps students prepare for interviews using Artificial Intelligence.
 
-You can:
+    st.write(
+        """
+        This platform helps students prepare for interviews using Artificial Intelligence.
 
-- 📄 Analyze your Resume
 
-- 🎯 Check ATS Score
+        You can:
 
-- 🤖 Practice AI Mock Interviews
+        - 📄 Analyze your Resume
 
-- 📊 View Performance Reports
+        - 🎯 Check ATS Score
 
-- 💡 Get AI Suggestions
+        - 🤖 Practice AI Mock Interviews
 
-- 📈 Track Your Progress
-""")
+        - 📊 View Performance Reports
 
-    if st.button("Get Started", use_container_width=True):
+        - 💡 Get AI Suggestions
 
-        st.switch_page("pages/Mock_Interview.py")
+        - 📈 Track Your Progress
+
+        """
+    )
+
+
+
+    if st.button(
+        "Get Started",
+        use_container_width=True
+    ):
+
+        st.switch_page(
+            "pages/Mock_Interview.py"
+        )
+
+
 
 with right:
 
@@ -130,45 +260,76 @@ with right:
         width=280
     )
 
+
+
 # ----------------------------
 # Features
 # ----------------------------
+
 st.divider()
+
 
 st.subheader("✨ Features")
 
+
 col1, col2, col3 = st.columns(3)
 
+
+
 with col1:
-    st.markdown("""
-<div class="feature-box">
-<h3>📄 Resume Analyzer</h3>
-<p>Analyze your resume and calculate ATS Score.</p>
-</div>
-""", unsafe_allow_html=True)
+
+    st.markdown(
+        """
+        ### 📄 Resume Analysis
+
+        Analyze resume and get ATS score.
+        """
+    )
+
+
 
 with col2:
-    st.markdown("""
-<div class="feature-box">
-<h3>🤖 AI Interview</h3>
-<p>Practice interview questions generated using AI.</p>
-</div>
-""", unsafe_allow_html=True)
+
+    st.markdown(
+        """
+        ### 🎤 AI Mock Interview
+
+        Practice interviews with AI.
+        """
+    )
+
+
 
 with col3:
-    st.markdown("""
-<div class="feature-box">
-<h3>📊 Performance Report</h3>
-<p>Track interview performance and improvement.</p>
-</div>
-""", unsafe_allow_html=True)
+
+    st.markdown(
+        """
+        ### 📊 Performance Report
+
+        Track your improvement.
+        """
+    )
+
+
 
 # ----------------------------
 # Footer
 # ----------------------------
+
 st.divider()
 
+
 st.markdown(
-    "<p class='footer'>© 2026 AI Interview Preparation System | Developed using Streamlit & Python</p>",
+    """
+    <div class="footer">
+
+    © 2026 AI Interview Preparation System
+
+    <br>
+
+    Developed using Streamlit & Python
+
+    </div>
+    """,
     unsafe_allow_html=True
 )

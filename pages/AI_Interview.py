@@ -1,4 +1,10 @@
 import streamlit as st
+st.set_page_config(
+    page_title="Dashboard",
+    page_icon="📊",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
 
 from ai.interview_engine import (
     start_interview,

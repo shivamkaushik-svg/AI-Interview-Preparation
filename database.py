@@ -30,7 +30,9 @@ def create_tables():
     cursor = conn.cursor()
 
 
+    # -------------------------
     # Users Table
+    # -------------------------
 
     cursor.execute(
     """
@@ -46,14 +48,16 @@ def create_tables():
 
         role TEXT DEFAULT 'user',
 
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        created_at TIMESTAMP DEFAULT (datetime('now','localtime'))
 
     )
     """
     )
 
 
+    # -------------------------
     # Resume Table
+    # -------------------------
 
     cursor.execute(
     """
@@ -71,7 +75,7 @@ def create_tables():
 
         skills TEXT,
 
-        upload_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        upload_date TIMESTAMP DEFAULT (datetime('now','localtime')),
 
         FOREIGN KEY(user_id)
         REFERENCES users(id)
@@ -81,7 +85,9 @@ def create_tables():
     )
 
 
+    # -------------------------
     # Interview Table
+    # -------------------------
 
     cursor.execute(
     """
@@ -109,7 +115,7 @@ def create_tables():
 
         improvements TEXT,
 
-        interview_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        interview_date TIMESTAMP DEFAULT (datetime('now','localtime')),
 
         FOREIGN KEY(user_id)
         REFERENCES users(id)
@@ -119,7 +125,9 @@ def create_tables():
     )
 
 
+    # -------------------------
     # Feedback Table
+    # -------------------------
 
     cursor.execute(
     """
@@ -133,7 +141,7 @@ def create_tables():
 
         message TEXT,
 
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        created_at TIMESTAMP DEFAULT (datetime('now','localtime')),
 
         FOREIGN KEY(user_id)
         REFERENCES users(id)
@@ -216,7 +224,6 @@ def save_interview_result(
 
 
 
-
 # =============================
 # Save Feedback
 # =============================
@@ -260,10 +267,6 @@ def save_feedback(
     conn.close()
 
     return True
-
-
-
-
 # =============================
 # Save Resume
 # =============================
@@ -313,6 +316,9 @@ def save_resume(
     conn.close()
 
     return True
+
+
+
 # =============================
 # Get Previous Questions
 # =============================
@@ -345,7 +351,6 @@ def get_previous_questions(subject):
         row["question"]
         for row in rows
     ]
-
 
 
 
@@ -382,7 +387,6 @@ def get_user_feedback(user_id):
 
 
 
-
 # =============================
 # Get User Resumes
 # =============================
@@ -413,7 +417,6 @@ def get_user_resumes(user_id):
 
 
     return data
-
 
 
 
@@ -448,7 +451,6 @@ def get_all_users():
 
 
 
-
 # =============================
 # Get All Resumes (Admin)
 # =============================
@@ -477,7 +479,6 @@ def get_all_resumes():
 
 
     return data
-
 
 
 
@@ -512,7 +513,6 @@ def get_all_interviews():
 
 
 
-
 # =============================
 # Delete User
 # =============================
@@ -523,8 +523,6 @@ def delete_user(user_id):
 
     cursor = conn.cursor()
 
-
-    # Delete related data
 
     cursor.execute(
         "DELETE FROM resumes WHERE user_id=?",
@@ -544,8 +542,6 @@ def delete_user(user_id):
     )
 
 
-    # Delete user
-
     cursor.execute(
         "DELETE FROM users WHERE id=?",
         (user_id,)
@@ -561,7 +557,6 @@ def delete_user(user_id):
 
 
 
-
 # =============================
 # Delete Resume
 # =============================
@@ -574,11 +569,12 @@ def delete_resume(resume_id):
 
 
     cursor.execute(
-        """
-        DELETE FROM resumes
-        WHERE id=?
-        """,
-        (resume_id,)
+    """
+    DELETE FROM resumes
+    WHERE id=?
+
+    """,
+    (resume_id,)
     )
 
 
@@ -588,7 +584,6 @@ def delete_resume(resume_id):
 
 
     return True
-
 
 
 
@@ -604,11 +599,12 @@ def delete_interview(interview_id):
 
 
     cursor.execute(
-        """
-        DELETE FROM interviews
-        WHERE id=?
-        """,
-        (interview_id,)
+    """
+    DELETE FROM interviews
+    WHERE id=?
+
+    """,
+    (interview_id,)
     )
 
 
@@ -618,7 +614,6 @@ def delete_interview(interview_id):
 
 
     return True
-
 
 
 
@@ -634,11 +629,12 @@ def delete_feedback(feedback_id):
 
 
     cursor.execute(
-        """
-        DELETE FROM feedback
-        WHERE id=?
-        """,
-        (feedback_id,)
+    """
+    DELETE FROM feedback
+    WHERE id=?
+
+    """,
+    (feedback_id,)
     )
 
 
@@ -648,7 +644,6 @@ def delete_feedback(feedback_id):
 
 
     return True
-
 
 
 

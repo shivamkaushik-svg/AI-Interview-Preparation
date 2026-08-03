@@ -1,4 +1,13 @@
+from utils.sidebar import show_sidebar
+
+show_sidebar()
 import streamlit as st
+st.set_page_config(
+    page_title="Dashboard", 
+    page_icon="📊",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
 import plotly.graph_objects as go
 
 from database import get_connection
@@ -280,7 +289,7 @@ with z:
     ):
 
         st.switch_page(
-            "pages/6_Feedback.py"
+            "pages/Feedback.py"
         )
 
 

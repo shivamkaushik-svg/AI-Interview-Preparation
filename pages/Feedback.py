@@ -1,5 +1,9 @@
 import streamlit as st
-from datetime import datetime, timedelta
+
+from datetime import datetime
+
+from utils.sidebar import show_sidebar
+
 from database import (
     save_feedback,
     get_user_feedback
@@ -13,8 +17,16 @@ from database import (
 st.set_page_config(
     page_title="Feedback",
     page_icon="⭐",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
+
+
+# =========================
+# Sidebar
+# =========================
+
+show_sidebar()
 
 
 
@@ -23,31 +35,17 @@ st.set_page_config(
 # =========================
 
 st.markdown(
-"""
-<style>
+    """
+    <style>
 
-.title{
+    .footer{
+        text-align:center;
+        color:gray;
+    }
 
-    font-size:40px;
-    font-weight:700;
-    color:#2563EB;
-    text-align:center;
-
-}
-
-
-.feedback-card{
-
-    background:#f8fafc;
-    padding:25px;
-    border-radius:15px;
-    box-shadow:0px 5px 15px rgba(0,0,0,0.1);
-
-}
-
-</style>
-""",
-unsafe_allow_html=True
+    </style>
+    """,
+    unsafe_allow_html=True
 )
 
 
@@ -56,15 +54,7 @@ unsafe_allow_html=True
 # Title
 # =========================
 
-st.markdown(
-"""
-<div class="title">
-⭐ AI Interview Feedback
-</div>
-""",
-unsafe_allow_html=True
-)
-
+st.title("⭐ Feedback")
 
 st.write(
     "Share your experience and help us improve."
@@ -90,22 +80,11 @@ user = st.session_state.user
 
 
 
-# Debug (remove after testing)
-# st.write(user)
-
-
-
 # =========================
 # Feedback Form
 # =========================
 
-st.markdown(
-"""
-<div class="feedback-card">
-""",
-unsafe_allow_html=True
-)
-
+st.divider()
 
 st.subheader(
     "📝 Give Feedback"
@@ -114,27 +93,18 @@ st.subheader(
 
 
 rating = st.slider(
-
     "Rate AI Interview System",
-
     min_value=1,
-
     max_value=5,
-
     value=5
-
 )
 
 
 
 message = st.text_area(
-
     "Your Feedback",
-
     placeholder="Write your suggestions here...",
-
     height=150
-
 )
 
 
@@ -144,9 +114,7 @@ if st.button(
     use_container_width=True
 ):
 
-
     if message.strip() == "":
-
 
         st.warning(
             "Please enter feedback."
@@ -155,18 +123,12 @@ if st.button(
 
     else:
 
-
         try:
 
-
             save_feedback(
-
                 user["id"],
-
                 rating,
-
                 message
-
             )
 
 
@@ -178,22 +140,11 @@ if st.button(
             st.rerun()
 
 
-
         except Exception as e:
-
 
             st.error(
                 f"Database Error: {e}"
             )
-
-
-
-st.markdown(
-"""
-</div>
-""",
-unsafe_allow_html=True
-)
 
 
 
@@ -203,7 +154,6 @@ unsafe_allow_html=True
 
 st.divider()
 
-
 st.subheader(
     "📌 Your Previous Feedback"
 )
@@ -212,11 +162,8 @@ st.subheader(
 
 try:
 
-
     feedbacks = get_user_feedback(
-
         user["id"]
-
     )
 
 
@@ -226,9 +173,26 @@ try:
         for item in feedbacks:
 
 
-            st.info(
+            created_time = item["created_at"]
 
-f"""
+
+            try:
+
+                formatted_time = datetime.strptime(
+                    created_time,
+                    "%Y-%m-%d %H:%M:%S"
+                ).strftime(
+                    "%d %B %Y | %I:%M %p"
+                )
+
+            except:
+
+                formatted_time = created_time
+
+
+
+            st.info(
+                f"""
 ⭐ Rating : {item['rating']}/5
 
 
@@ -237,34 +201,41 @@ f"""
 {item['message']}
 
 
-utc_time = datetime.strptime(
-    item["created_at"],
-    "%Y-%m-%d %H:%M:%S"
-)
+🕒 Time:
 
-
-india_time = utc_time + timedelta(
-    hours=5,
-    minutes=30
-)
-
+{formatted_time}
 """
-
             )
 
 
     else:
-
 
         st.info(
             "No feedback submitted yet."
         )
 
 
-
 except Exception as e:
-
 
     st.error(
         f"Unable to load feedback: {e}"
     )
+
+
+
+# =========================
+# Footer
+# =========================
+
+st.divider()
+
+st.markdown(
+    """
+    <div class="footer">
+
+    © 2026 AI Interview Preparation System
+
+    </div>
+    """,
+    unsafe_allow_html=True
+)

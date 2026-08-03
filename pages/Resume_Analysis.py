@@ -1,7 +1,16 @@
+from utils.sidebar import show_sidebar
+
+show_sidebar()
 import streamlit as st
 import os
 import time
-
+import streamlit as st
+st.set_page_config(
+    page_title="Dashboard",
+    page_icon="📊",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
 from PyPDF2 import PdfReader
 
 from resume.resume_analyzer import analyze_resume

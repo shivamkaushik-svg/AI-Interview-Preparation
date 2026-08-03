@@ -1,4 +1,13 @@
+from utils.sidebar import show_sidebar
+
+show_sidebar()
 import streamlit as st
+st.set_page_config(
+    page_title="Dashboard",
+    page_icon="📊",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
 from database import get_connection
 
 

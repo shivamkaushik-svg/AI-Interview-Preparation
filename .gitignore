@@ -1,20 +1,19 @@
-# Virtual environments
-venv/
-venv311/
-
-# Python cache
+# Python
 __pycache__/
 *.pyc
 
+# Virtual Environment
+venv/
+venv311/
+
 # Database
 *.db
-*.sqlite3
 
-# Uploaded files
-uploads/
-
-# Environment variables
+# Environment
 .env
 
-# VS Code
-.vscode/
+# Streamlit
+.streamlit/secrets.toml
+
+# Uploads
+uploads/
