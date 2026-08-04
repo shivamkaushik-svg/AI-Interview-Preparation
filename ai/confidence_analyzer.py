@@ -1,100 +1,31 @@
 import cv2
 import mediapipe as mp
 import time
-import os
 
 
-# =================================
+# ==============================
 # MediaPipe Setup
-# =================================
+# ==============================
 
-BaseOptions = mp.tasks.BaseOptions
-
-FaceDetector = mp.tasks.vision.FaceDetector
-
-FaceDetectorOptions = mp.tasks.vision.FaceDetectorOptions
-
-RunningMode = mp.tasks.vision.RunningMode
+mp_face_detection = mp.solutions.face_detection
 
 
-
-# =================================
-# Model Path
-# =================================
-
-BASE_DIR = os.path.dirname(
-    os.path.dirname(
-        os.path.abspath(__file__)
-    )
-)
-
-
-MODEL_PATH = os.path.join(
-    BASE_DIR,
-    "face_detector.task"
-)
-
-
-print("MODEL PATH:", MODEL_PATH)
-print(
-    "MODEL EXISTS:",
-    os.path.exists(MODEL_PATH)
-)
-
-
-
-# =================================
+# ==============================
 # Confidence Analyzer
-# =================================
+# ==============================
 
 def analyze_confidence(
-        duration=20,
-        display=None
+    duration=20,
+    display=None
 ):
 
-
-    # Check model
-
-    if not os.path.exists(MODEL_PATH):
-
-        return {
-
-            "score": 0,
-
-            "face_detection": 0,
-
-            "message":
-            "face_detector.task file missing"
-
-        }
-
-
-
-    # Create detector
-
-    options = FaceDetectorOptions(
-
-        base_options=BaseOptions(
-
-            model_asset_path=MODEL_PATH
-
-        ),
-
-        running_mode=RunningMode.IMAGE,
-
+    face_detector = mp_face_detection.FaceDetection(
+        model_selection=0,
         min_detection_confidence=0.5
-
     )
-
-
-    detector = FaceDetector.create_from_options(
-        options
-    )
-
 
 
     camera = cv2.VideoCapture(0)
-
 
 
     if not camera.isOpened():
@@ -102,11 +33,8 @@ def analyze_confidence(
         return {
 
             "score":0,
-
             "face_detection":0,
-
-            "message":
-            "Camera not available"
+            "message":"Camera not available"
 
         }
 
@@ -116,7 +44,6 @@ def analyze_confidence(
 
 
     total_frames = 0
-
     detected_frames = 0
 
 
@@ -128,34 +55,18 @@ def analyze_confidence(
 
 
         if not ret:
-
             break
 
 
 
-        rgb = cv2.cvtColor(
-
+        rgb_frame = cv2.cvtColor(
             frame,
-
             cv2.COLOR_BGR2RGB
-
         )
 
 
-
-        mp_image = mp.Image(
-
-            image_format=
-            mp.ImageFormat.SRGB,
-
-            data=rgb
-
-        )
-
-
-
-        result = detector.detect(
-            mp_image
+        result = face_detector.process(
+            rgb_frame
         )
 
 
@@ -166,86 +77,74 @@ def analyze_confidence(
 
         if result.detections:
 
-
             detected_frames += 1
-
 
             text = "Face Detected"
 
         else:
-
 
             text = "Look at Camera"
 
 
 
         cv2.putText(
-
             frame,
-
             text,
-
             (30,40),
-
             cv2.FONT_HERSHEY_SIMPLEX,
-
             1,
-
             (0,255,0),
-
             2
-
         )
 
 
 
-        # Streamlit display
-
         if display:
 
-
             display.image(
-
                 cv2.cvtColor(
-
                     frame,
-
                     cv2.COLOR_BGR2RGB
-
-                )
-
+                ),
+                channels="RGB"
             )
 
 
 
-        if time.time() - start_time >= duration:
+        if time.time()-start_time >= duration:
 
             break
 
 
 
-
     camera.release()
 
+    face_detector.close()
 
 
-    # Calculate score
+
+    # ==============================
+    # Score Calculation
+    # ==============================
+
 
     if total_frames > 0:
 
-
-        score = (
-
+        face_score = (
             detected_frames /
-
             total_frames
-
         ) * 100
-
 
     else:
 
-        score = 0
+        face_score = 0
+
+
+
+    confidence_score = round(
+        face_score,
+        2
+    )
 
 
 
@@ -253,58 +152,50 @@ def analyze_confidence(
 
 
         "score":
-
-        round(score,2),
-
+        confidence_score,
 
 
         "face_detection":
-
-        round(score,2),
-
+        round(face_score,2),
 
 
         "message":
-
-        confidence_message(score)
+        confidence_message(
+            confidence_score
+        )
 
     }
 
 
 
 
+# ==============================
+# Feedback Generator
+# ==============================
 
-# =================================
-# Feedback
-# =================================
 
 def confidence_message(score):
 
 
     if score >= 85:
 
-
         return (
             "Excellent confidence. "
-            "Great camera engagement."
+            "Great camera engagement and posture."
         )
-
 
 
     elif score >= 60:
 
-
         return (
             "Good confidence. "
-            "Improve eye contact and posture."
+            "Improve eye contact and facial expressions."
         )
-
 
 
     else:
 
-
         return (
             "Low confidence. "
-            "Practice looking at the camera."
+            "Practice looking at the camera regularly."
         )

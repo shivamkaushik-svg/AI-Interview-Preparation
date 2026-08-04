@@ -1,214 +1,248 @@
-import os
+import streamlit as st
+import time
 
-# Render OpenGL issue fix
-os.environ["LIBGL_ALWAYS_SOFTWARE"] = "1"
-os.environ["GLOG_minloglevel"] = "2"
+from ai.confidence_analyzer import analyze_confidence
 
 
-import cv2
-import mediapipe as mp
 
+# ==============================
+# Page Config
+# ==============================
 
-# =========================
-# MediaPipe Face Detection
-# =========================
+st.set_page_config(
 
-mp_face_detection = mp.solutions.face_detection
+    page_title="AI Confidence Analyzer",
 
+    page_icon="🎯",
 
-# =========================
-# Confidence Analyzer
-# =========================
+    layout="wide"
 
-def analyze_confidence(video_path, duration, progress):
+)
 
-    try:
 
-        face_detector = mp_face_detection.FaceDetection(
-            model_selection=0,
-            min_detection_confidence=0.5
-        )
 
+# ==============================
+# CSS
+# ==============================
 
-        # Open uploaded video
-        cap = cv2.VideoCapture(video_path)
+st.markdown(
+"""
+<style>
 
 
-        if not cap.isOpened():
+.title{
 
-            return {
+font-size:42px;
+font-weight:700;
 
-                "score": 0,
+}
 
-                "face_detection": 0,
 
-                "message":
-                "Unable to open video file."
+.card{
 
-            }
+padding:25px;
+border-radius:15px;
+background:#f8fafc;
+border:1px solid #ddd;
 
+}
 
-        fps = cap.get(
-            cv2.CAP_PROP_FPS
-        )
 
+</style>
 
-        if fps <= 0:
+""",
+unsafe_allow_html=True
+)
 
-            fps = 25
 
 
-        max_frames = int(
-            fps * duration
-        )
+# ==============================
+# Header
+# ==============================
 
 
-        total_frames = 0
+st.markdown(
+"<div class='title'>🎯 AI Confidence Analyzer</div>",
+unsafe_allow_html=True
+)
 
-        detected_frames = 0
 
+st.write(
+"""
+AI based facial engagement analysis for interview preparation.
+The system checks camera engagement and confidence level.
+"""
+)
 
 
-        # =========================
-        # Analyze Frames
-        # =========================
 
-        while cap.isOpened() and total_frames < max_frames:
+st.divider()
 
 
-            ret, frame = cap.read()
 
+# ==============================
+# Information
+# ==============================
 
-            if not ret:
 
-                break
+st.markdown(
+"""
+<div class="card">
 
+<h3>How it works?</h3>
 
+<ul>
 
-            # Convert BGR -> RGB
+<li>Camera will open after starting analysis</li>
 
-            rgb_frame = cv2.cvtColor(
-                frame,
-                cv2.COLOR_BGR2RGB
-            )
+<li>AI will detect face engagement</li>
 
+<li>Confidence score will be generated</li>
 
-            results = face_detector.process(
-                rgb_frame
-            )
+<li>AI feedback will be provided</li>
 
+</ul>
 
-            if results.detections:
+</div>
 
-                detected_frames += 1
+""",
+unsafe_allow_html=True
+)
 
 
 
-            total_frames += 1
+st.write("")
 
 
 
-            # Streamlit progress update
+# ==============================
+# Start Button
+# ==============================
 
-            if progress:
 
-                progress.text(
-                    f"Analyzing frames: {total_frames}/{max_frames}"
-                )
+if st.button(
+    "🚀 Start AI Confidence Analysis",
+    use_container_width=True
+):
 
 
+    st.success(
+        "Camera started. Please look at the camera..."
+    )
 
-        cap.release()
 
-        face_detector.close()
 
+    frame_box = st.empty()
 
 
-        # =========================
-        # Calculate Score
-        # =========================
 
-        if total_frames == 0:
+    with st.spinner(
+        "AI analyzing confidence..."
+    ):
 
 
-            return {
+        result = analyze_confidence(
 
-                "score": 0,
+            duration=20,
 
-                "face_detection": 0,
-
-                "message":
-                "No frames detected in video."
-
-            }
-
-
-
-        face_visibility = int(
-
-            (detected_frames / total_frames)
-            * 100
-
-        )
-
-
-        confidence_score = int(
-
-            face_visibility * 0.9
+            display=frame_box
 
         )
 
 
 
-        if confidence_score >= 80:
+        time.sleep(1)
 
 
-            message = (
-                "Excellent confidence! "
-                "Maintain your eye contact and posture."
-            )
+
+    st.success(
+        "Analysis Completed"
+    )
 
 
-        elif confidence_score >= 50:
+
+    st.divider()
 
 
-            message = (
-                "Good performance. "
-                "Try improving eye contact and facial expressions."
-            )
 
+    # ==========================
+    # Result Dashboard
+    # ==========================
+
+
+    col1,col2,col3 = st.columns(3)
+
+
+
+    with col1:
+
+        st.metric(
+
+            "🎯 Confidence Score",
+
+            f"{result['score']}%"
+
+        )
+
+
+
+    with col2:
+
+        st.metric(
+
+            "🙂 Face Engagement",
+
+            f"{result['face_detection']}%"
+
+        )
+
+
+
+    with col3:
+
+
+        if result["score"] >=85:
+
+            status="Excellent"
+
+        elif result["score"]>=60:
+
+            status="Good"
 
         else:
 
-
-            message = (
-                "Low confidence detected. "
-                "Practice speaking clearly and maintain eye contact."
-            )
+            status="Practice Needed"
 
 
 
-        return {
+        st.metric(
 
+            "Performance",
 
-            "score":
-            min(confidence_score,100),
+            status
 
-
-            "face_detection":
-            face_visibility,
-
-
-            "message":
-            message
-
-        }
-
-
-
-    except Exception as e:
-
-
-        raise Exception(
-            str(e)
         )
+
+
+
+    st.divider()
+
+
+
+    st.subheader(
+        "🤖 AI Feedback"
+    )
+
+
+    st.info(
+        result["message"]
+    )
+
+
+
+else:
+
+
+    st.warning(
+        "Click Start AI Confidence Analysis to begin."
+    )

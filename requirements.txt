@@ -22,4 +22,4 @@ SpeechRecognition==3.10.4
 gTTS==2.5.4
 
 opencv-python-headless==4.10.0.84
-mediapipe==0.10.35
+mediapipe==0.10.14
