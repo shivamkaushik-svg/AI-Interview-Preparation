@@ -8,10 +8,7 @@ from streamlit_webrtc import (
     RTCConfiguration
 )
 
-from ai.confidence_analyzer import (
-    ConfidenceAnalyzer,
-    confidence_message
-)
+from ai.confidence_analyzer import ConfidenceAnalyzer
 
 
 # ----------------------------
@@ -27,11 +24,9 @@ st.set_page_config(
 
 st.title("🎯 AI Confidence Analyzer")
 
-
 st.write(
     "AI based facial engagement analysis for interview preparation."
 )
-
 
 st.divider()
 
@@ -49,9 +44,8 @@ duration = st.slider(
 )
 
 
-
 st.info(
-    f"""
+f"""
 Analysis Duration: {duration} seconds
 
 Keep your face visible and look into camera.
@@ -75,7 +69,6 @@ class VideoProcessor(VideoProcessorBase):
 
     def recv(self, frame):
 
-
         img = frame.to_ndarray(
             format="bgr24"
         )
@@ -95,17 +88,27 @@ class VideoProcessor(VideoProcessorBase):
 
 
 # ----------------------------
-# WebRTC Config
+# WebRTC Configuration
 # ----------------------------
 
 RTC_CONFIGURATION = RTCConfiguration(
 
     {
-        "iceServers": [
+        "iceServers":[
 
             {
-                "urls": [
-                    "stun:stun.l.google.com:19302"
+                "urls":[
+
+                    "stun:stun.l.google.com:19302",
+
+                    "stun:stun1.l.google.com:19302",
+
+                    "stun:stun2.l.google.com:19302",
+
+                    "stun:stun3.l.google.com:19302",
+
+                    "stun:stun4.l.google.com:19302"
+
                 ]
             }
 
@@ -126,23 +129,50 @@ st.subheader(
 )
 
 
+
 ctx = webrtc_streamer(
 
     key="confidence-analysis",
 
+
     video_processor_factory=VideoProcessor,
+
 
     rtc_configuration=RTC_CONFIGURATION,
 
 
     media_stream_constraints={
-        "video": True,
-        "audio": False
+
+        "video":{
+
+            "width":{
+
+                "ideal":1280
+
+            },
+
+            "height":{
+
+                "ideal":720
+
+            },
+
+            "frameRate":{
+
+                "ideal":30
+
+            }
+
+        },
+
+        "audio":False
     },
 
 
     async_processing=True
+
 )
+
 
 
 
@@ -165,6 +195,7 @@ if st.button(
         )
 
 
+
         progress = st.progress(0)
 
 
@@ -175,38 +206,39 @@ if st.button(
 
 
             progress.progress(
+
                 int(
-                    ((i + 1) / duration) * 100
+                    ((i+1)/duration)*100
                 )
+
             )
 
 
 
         analyzer = (
+
             ctx
             .video_processor
             .analyzer
+
         )
 
 
 
-        # Get Results
-
         score = analyzer.get_score()
+
 
         metrics = analyzer.get_metrics()
 
+
         feedback = analyzer.get_feedback()
+
 
 
 
         st.divider()
 
 
-
-        # ----------------------------
-        # Result
-        # ----------------------------
 
         st.subheader(
             "📊 Analysis Result"
@@ -214,15 +246,18 @@ if st.button(
 
 
 
-        col1, col2, col3 = st.columns(3)
+        col1,col2,col3 = st.columns(3)
 
 
 
         with col1:
 
             st.metric(
+
                 "🎯 Confidence Score",
+
                 f"{score}%"
+
             )
 
 
@@ -230,8 +265,11 @@ if st.button(
         with col2:
 
             st.metric(
+
                 "🙂 Face Engagement",
+
                 f"{metrics['face']}%"
+
             )
 
 
@@ -239,25 +277,28 @@ if st.button(
         with col3:
 
 
-            if score >= 85:
+            if score >=85:
 
-                performance = "Excellent"
+                performance="Excellent"
 
 
-            elif score >= 65:
+            elif score >=65:
 
-                performance = "Good"
+                performance="Good"
 
 
             else:
 
-                performance = "Practice Needed"
+                performance="Practice Needed"
 
 
 
             st.metric(
+
                 "Performance",
+
                 performance
+
             )
 
 
@@ -268,17 +309,14 @@ if st.button(
 
 
 
-        # ----------------------------
-        # Detailed Metrics
-        # ----------------------------
-
         st.subheader(
             "📈 AI Analysis Details"
         )
 
 
 
-        c1, c2, c3 = st.columns(3)
+        c1,c2,c3 = st.columns(3)
+
 
 
 
@@ -290,13 +328,18 @@ if st.button(
 
 
             st.progress(
+
                 int(metrics["face"])
+
             )
 
 
             st.write(
+
                 f"{metrics['face']}%"
+
             )
+
 
 
 
@@ -309,13 +352,18 @@ if st.button(
 
 
             st.progress(
+
                 int(metrics["eye"])
+
             )
 
 
             st.write(
+
                 f"{metrics['eye']}%"
+
             )
+
 
 
 
@@ -328,12 +376,16 @@ if st.button(
 
 
             st.progress(
+
                 int(metrics["stability"])
+
             )
 
 
             st.write(
+
                 f"{metrics['stability']}%"
+
             )
 
 
@@ -343,10 +395,6 @@ if st.button(
         st.divider()
 
 
-
-        # ----------------------------
-        # Feedback
-        # ----------------------------
 
         st.subheader(
             "🤖 AI Feedback"
@@ -363,5 +411,5 @@ if st.button(
 
 
         st.warning(
-            "Please allow camera permission first."
+            "Camera connection not established. Allow camera permission."
         )
