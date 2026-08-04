@@ -1,94 +1,56 @@
 import cv2
 import mediapipe as mp
-import time
 
 
-# ==============================
-# MediaPipe Setup
-# ==============================
-
-mp_face_detection = mp.solutions.face_detection
+mp_face = mp.solutions.face_detection
 
 
-# ==============================
-# Confidence Analyzer
-# ==============================
+class ConfidenceAnalyzer:
 
-def analyze_confidence(
-    duration=20,
-    display=None
-):
+    def __init__(self):
 
-    face_detector = mp_face_detection.FaceDetection(
-        model_selection=0,
-        min_detection_confidence=0.5
-    )
+        self.detector = mp_face.FaceDetection(
+            model_selection=0,
+            min_detection_confidence=0.5
+        )
+
+        self.total_frames = 0
+        self.detected_frames = 0
 
 
-    camera = cv2.VideoCapture(0)
+    def process(self, frame):
+
+        img = frame.to_ndarray(
+            format="bgr24"
+        )
 
 
-    if not camera.isOpened():
-
-        return {
-
-            "score":0,
-            "face_detection":0,
-            "message":"Camera not available"
-
-        }
-
-
-
-    start_time = time.time()
-
-
-    total_frames = 0
-    detected_frames = 0
-
-
-
-    while True:
-
-
-        ret, frame = camera.read()
-
-
-        if not ret:
-            break
-
-
-
-        rgb_frame = cv2.cvtColor(
-            frame,
+        rgb = cv2.cvtColor(
+            img,
             cv2.COLOR_BGR2RGB
         )
 
 
-        result = face_detector.process(
-            rgb_frame
-        )
+        result = self.detector.process(rgb)
 
 
-
-        total_frames += 1
-
+        self.total_frames += 1
 
 
         if result.detections:
 
-            detected_frames += 1
+            self.detected_frames += 1
 
             text = "Face Detected"
 
         else:
 
-            text = "Look at Camera"
+            text = "Look At Camera"
 
 
 
         cv2.putText(
-            frame,
+            img,
             text,
             (30,40),
             cv2.FONT_HERSHEY_SIMPLEX,
@@ -98,104 +60,48 @@ def analyze_confidence(
         )
 
 
-
-        if display:
-
-            display.image(
-                cv2.cvtColor(
-                    frame,
-                    cv2.COLOR_BGR2RGB
-                ),
-                channels="RGB"
-            )
+        return img
 
 
 
-        if time.time()-start_time >= duration:
+    def get_score(self):
 
-            break
+        if self.total_frames == 0:
 
-
-
-    camera.release()
-
-    face_detector.close()
+            return 0
 
 
-
-    # ==============================
-    # Score Calculation
-    # ==============================
-
-
-    if total_frames > 0:
-
-        face_score = (
-            detected_frames /
-            total_frames
+        score = (
+            self.detected_frames /
+            self.total_frames
         ) * 100
 
-    else:
 
-        face_score = 0
+        return round(score,2)
 
-
-
-    confidence_score = round(
-        face_score,
-        2
-    )
-
-
-
-    return {
-
-
-        "score":
-        confidence_score,
-
-
-        "face_detection":
-        round(face_score,2),
-
-
-        "message":
-        confidence_message(
-            confidence_score
-        )
-
-    }
-
-
-
-
-# ==============================
-# Feedback Generator
-# ==============================
 
 
 def confidence_message(score):
 
-
-    if score >= 85:
+    if score >=85:
 
         return (
             "Excellent confidence. "
-            "Great camera engagement and posture."
+            "Great camera engagement."
         )
 
 
-    elif score >= 60:
+    elif score >=60:
 
         return (
             "Good confidence. "
-            "Improve eye contact and facial expressions."
+            "Improve eye contact."
         )
 
 
     else:
 
         return (
-            "Low confidence. "
-            "Practice looking at the camera regularly."
+            "Need more practice. "
+            "Maintain camera focus."
         )

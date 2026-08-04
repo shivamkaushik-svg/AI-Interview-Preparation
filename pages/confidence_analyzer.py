@@ -1,76 +1,39 @@
 import streamlit as st
 import time
 
-from ai.confidence_analyzer import analyze_confidence
+from streamlit_webrtc import (
+    webrtc_streamer,
+    VideoProcessorBase,
+    RTCConfiguration
+)
+
+from ai.confidence_analyzer import (
+    ConfidenceAnalyzer,
+    confidence_message
+)
 
 
-
-# ==============================
+# ----------------------------
 # Page Config
-# ==============================
+# ----------------------------
 
 st.set_page_config(
-
-    page_title="AI Confidence Analyzer",
-
+    page_title="Confidence Analyzer",
     page_icon="🎯",
-
     layout="wide"
-
 )
 
 
 
-# ==============================
-# CSS
-# ==============================
-
-st.markdown(
-"""
-<style>
-
-
-.title{
-
-font-size:42px;
-font-weight:700;
-
-}
-
-
-.card{
-
-padding:25px;
-border-radius:15px;
-background:#f8fafc;
-border:1px solid #ddd;
-
-}
-
-
-</style>
-
-""",
-unsafe_allow_html=True
-)
-
-
-
-# ==============================
-# Header
-# ==============================
-
-
-st.markdown(
-"<div class='title'>🎯 AI Confidence Analyzer</div>",
-unsafe_allow_html=True
+st.title(
+    "🎯 AI Confidence Analyzer"
 )
 
 
 st.write(
 """
-AI based facial engagement analysis for interview preparation.
-The system checks camera engagement and confidence level.
+AI based facial engagement analysis
+for interview preparation.
 """
 )
 
@@ -80,44 +43,62 @@ st.divider()
 
 
 
-# ==============================
-# Information
-# ==============================
+# ----------------------------
+# Settings
+# ----------------------------
 
 
-st.markdown(
-"""
-<div class="card">
-
-<h3>How it works?</h3>
-
-<ul>
-
-<li>Camera will open after starting analysis</li>
-
-<li>AI will detect face engagement</li>
-
-<li>Confidence score will be generated</li>
-
-<li>AI feedback will be provided</li>
-
-</ul>
-
-</div>
-
-""",
-unsafe_allow_html=True
+duration = st.slider(
+    "⏱ Select Analysis Time (seconds)",
+    5,
+    120,
+    20
 )
 
 
 
-st.write("")
+st.info(
+f"""
+Analysis Duration: {duration} seconds
+
+Keep your face visible and look into camera.
+"""
+)
 
 
 
-# ==============================
+# ----------------------------
+# Video Processor
+# ----------------------------
+
+
+class VideoProcessor(
+    VideoProcessorBase
+):
+
+    def __init__(self):
+
+        self.analyzer = ConfidenceAnalyzer()
+
+
+
+    def recv(self,frame):
+
+        img = self.analyzer.process(
+            frame
+        )
+
+
+        return frame.from_ndarray(
+            img,
+            format="bgr24"
+        )
+
+
+
+# ----------------------------
 # Start Button
-# ==============================
+# ----------------------------
 
 
 if st.button(
@@ -127,122 +108,115 @@ if st.button(
 
 
     st.success(
-        "Camera started. Please look at the camera..."
+        "Camera Started. Please look at camera..."
     )
 
 
+    ctx = webrtc_streamer(
 
-    frame_box = st.empty()
+        key="confidence",
 
+        video_processor_factory=
+        VideoProcessor,
 
-
-    with st.spinner(
-        "AI analyzing confidence..."
-    ):
-
-
-        result = analyze_confidence(
-
-            duration=20,
-
-            display=frame_box
-
+        rtc_configuration=
+        RTCConfiguration(
+            {
+                "iceServers":[
+                    {
+                    "urls":
+                    [
+                    "stun:stun.l.google.com:19302"
+                    ]
+                    }
+                ]
+            }
         )
 
-
-
-        time.sleep(1)
-
-
-
-    st.success(
-        "Analysis Completed"
     )
 
 
-
-    st.divider()
-
-
-
-    # ==========================
-    # Result Dashboard
-    # ==========================
-
-
-    col1,col2,col3 = st.columns(3)
+    time.sleep(duration)
 
 
 
-    with col1:
+    if ctx.video_processor:
 
-        st.metric(
 
-            "🎯 Confidence Score",
-
-            f"{result['score']}%"
-
+        score = (
+            ctx
+            .video_processor
+            .analyzer
+            .get_score()
         )
 
 
+        st.divider()
 
-    with col2:
 
-        st.metric(
-
-            "🙂 Face Engagement",
-
-            f"{result['face_detection']}%"
-
+        st.subheader(
+            "📊 Analysis Result"
         )
 
 
-
-    with col3:
-
-
-        if result["score"] >=85:
-
-            status="Excellent"
-
-        elif result["score"]>=60:
-
-            status="Good"
-
-        else:
-
-            status="Practice Needed"
+        c1,c2,c3 = st.columns(3)
 
 
+        with c1:
 
-        st.metric(
+            st.metric(
+                "🎯 Confidence Score",
+                f"{score}%"
+            )
 
-            "Performance",
 
-            status
+        with c2:
 
+            st.metric(
+                "🙂 Face Engagement",
+                f"{score}%"
+            )
+
+
+        with c3:
+
+
+            if score>=80:
+
+                status="Excellent"
+
+            elif score>=50:
+
+                status="Good"
+
+            else:
+
+                status="Practice Needed"
+
+
+            st.metric(
+                "Performance",
+                status
+            )
+
+
+
+        st.divider()
+
+
+        st.subheader(
+            "🤖 AI Feedback"
         )
 
 
-
-    st.divider()
-
-
-
-    st.subheader(
-        "🤖 AI Feedback"
-    )
-
-
-    st.info(
-        result["message"]
-    )
-
+        st.info(
+            confidence_message(score)
+        )
 
 
 else:
 
 
     st.warning(
-        "Click Start AI Confidence Analysis to begin."
+        "Click Start button to open camera."
     )
