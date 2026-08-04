@@ -1,5 +1,6 @@
 import streamlit as st
 import time
+import av
 
 from streamlit_webrtc import (
     webrtc_streamer,
@@ -24,19 +25,12 @@ st.set_page_config(
 )
 
 
-
-st.title(
-    "🎯 AI Confidence Analyzer"
-)
+st.title("🎯 AI Confidence Analyzer")
 
 
 st.write(
-"""
-AI based facial engagement analysis
-for interview preparation.
-"""
+    "AI based facial engagement analysis for interview preparation."
 )
-
 
 
 st.divider()
@@ -44,21 +38,20 @@ st.divider()
 
 
 # ----------------------------
-# Settings
+# Duration
 # ----------------------------
-
 
 duration = st.slider(
     "⏱ Select Analysis Time (seconds)",
-    5,
-    120,
-    20
+    min_value=5,
+    max_value=120,
+    value=20
 )
 
 
 
 st.info(
-f"""
+    f"""
 Analysis Duration: {duration} seconds
 
 Keep your face visible and look into camera.
@@ -71,10 +64,8 @@ Keep your face visible and look into camera.
 # Video Processor
 # ----------------------------
 
+class VideoProcessor(VideoProcessorBase):
 
-class VideoProcessor(
-    VideoProcessorBase
-):
 
     def __init__(self):
 
@@ -82,24 +73,83 @@ class VideoProcessor(
 
 
 
-    def recv(self,frame):
+    def recv(self, frame):
 
-        img = self.analyzer.process(
-            frame
+
+        img = frame.to_ndarray(
+            format="bgr24"
         )
 
 
-        return frame.from_ndarray(
-            img,
+        processed = self.analyzer.process(
+            img
+        )
+
+
+        return av.VideoFrame.from_ndarray(
+            processed,
             format="bgr24"
         )
 
 
 
+
 # ----------------------------
-# Start Button
+# WebRTC Config
 # ----------------------------
 
+RTC_CONFIGURATION = RTCConfiguration(
+
+    {
+        "iceServers": [
+
+            {
+                "urls": [
+                    "stun:stun.l.google.com:19302"
+                ]
+            }
+
+        ]
+    }
+
+)
+
+
+
+
+# ----------------------------
+# Camera
+# ----------------------------
+
+st.subheader(
+    "📷 Camera Preview"
+)
+
+
+ctx = webrtc_streamer(
+
+    key="confidence-analysis",
+
+    video_processor_factory=VideoProcessor,
+
+    rtc_configuration=RTC_CONFIGURATION,
+
+
+    media_stream_constraints={
+        "video": True,
+        "audio": False
+    },
+
+
+    async_processing=True
+)
+
+
+
+
+# ----------------------------
+# Start Analysis
+# ----------------------------
 
 if st.button(
     "🚀 Start AI Confidence Analysis",
@@ -107,62 +157,68 @@ if st.button(
 ):
 
 
-    st.success(
-        "Camera Started. Please look at camera..."
-    )
-
-
-    ctx = webrtc_streamer(
-
-        key="confidence",
-
-        video_processor_factory=
-        VideoProcessor,
-
-        rtc_configuration=
-        RTCConfiguration(
-            {
-                "iceServers":[
-                    {
-                    "urls":
-                    [
-                    "stun:stun.l.google.com:19302"
-                    ]
-                    }
-                ]
-            }
-        )
-
-    )
-
-
-    time.sleep(duration)
-
-
-
     if ctx.video_processor:
 
 
-        score = (
+        st.success(
+            "Camera Started. Please look at camera..."
+        )
+
+
+        progress = st.progress(0)
+
+
+
+        for i in range(duration):
+
+            time.sleep(1)
+
+
+            progress.progress(
+                int(
+                    ((i + 1) / duration) * 100
+                )
+            )
+
+
+
+        analyzer = (
             ctx
             .video_processor
             .analyzer
-            .get_score()
         )
+
+
+
+        # Get Results
+
+        score = analyzer.get_score()
+
+        metrics = analyzer.get_metrics()
+
+        feedback = analyzer.get_feedback()
+
 
 
         st.divider()
 
+
+
+        # ----------------------------
+        # Result
+        # ----------------------------
 
         st.subheader(
             "📊 Analysis Result"
         )
 
 
-        c1,c2,c3 = st.columns(3)
+
+        col1, col2, col3 = st.columns(3)
 
 
-        with c1:
+
+        with col1:
 
             st.metric(
                 "🎯 Confidence Score",
@@ -170,39 +226,127 @@ if st.button(
             )
 
 
-        with c2:
+
+        with col2:
 
             st.metric(
                 "🙂 Face Engagement",
-                f"{score}%"
+                f"{metrics['face']}%"
             )
 
 
-        with c3:
+
+        with col3:
 
 
-            if score>=80:
+            if score >= 85:
 
-                status="Excellent"
+                performance = "Excellent"
 
-            elif score>=50:
 
-                status="Good"
+            elif score >= 65:
+
+                performance = "Good"
+
 
             else:
 
-                status="Practice Needed"
+                performance = "Practice Needed"
+
 
 
             st.metric(
                 "Performance",
-                status
+                performance
             )
+
+
 
 
 
         st.divider()
 
+
+
+        # ----------------------------
+        # Detailed Metrics
+        # ----------------------------
+
+        st.subheader(
+            "📈 AI Analysis Details"
+        )
+
+
+
+        c1, c2, c3 = st.columns(3)
+
+
+
+        with c1:
+
+            st.write(
+                "👤 Face Visibility"
+            )
+
+
+            st.progress(
+                int(metrics["face"])
+            )
+
+
+            st.write(
+                f"{metrics['face']}%"
+            )
+
+
+
+
+        with c2:
+
+            st.write(
+                "👀 Eye Contact"
+            )
+
+
+            st.progress(
+                int(metrics["eye"])
+            )
+
+
+            st.write(
+                f"{metrics['eye']}%"
+            )
+
+
+
+
+        with c3:
+
+            st.write(
+                "🧍 Posture Stability"
+            )
+
+
+            st.progress(
+                int(metrics["stability"])
+            )
+
+
+            st.write(
+                f"{metrics['stability']}%"
+            )
+
+
+
+
+
+        st.divider()
+
+
+
+        # ----------------------------
+        # Feedback
+        # ----------------------------
 
         st.subheader(
             "🤖 AI Feedback"
@@ -210,13 +354,14 @@ if st.button(
 
 
         st.info(
-            confidence_message(score)
+            feedback
         )
 
 
-else:
+
+    else:
 
 
-    st.warning(
-        "Click Start button to open camera."
-    )
+        st.warning(
+            "Please allow camera permission first."
+        )
