@@ -92,29 +92,49 @@ class VideoProcessor(VideoProcessorBase):
 # ----------------------------
 
 RTC_CONFIGURATION = RTCConfiguration(
+{
+    "iceServers": [
 
-    {
-        "iceServers":[
+        {
+            "urls": [
+                "stun:stun.relay.metered.ca:80"
+            ]
+        },
 
-            {
-                "urls":[
+        {
+            "urls": [
+                "turn:global.relay.metered.ca:80"
+            ],
+            "username": "5ac9598d6fc732ca1f56bd38",
+            "credential": "dgb7C9grxzoYZwnr"
+        },
 
-                    "stun:stun.l.google.com:19302",
+        {
+            "urls": [
+                "turn:global.relay.metered.ca:80?transport=tcp"
+            ],
+            "username": "5ac9598d6fc732ca1f56bd38",
+            "credential": "dgb7C9grxzoYZwnr"
+        },
 
-                    "stun:stun1.l.google.com:19302",
+        {
+            "urls": [
+                "turn:global.relay.metered.ca:443"
+            ],
+            "username": "5ac9598d6fc732ca1f56bd38",
+            "credential": "dgb7C9grxzoYZwnr"
+        },
 
-                    "stun:stun2.l.google.com:19302",
+        {
+            "urls": [
+                "turns:global.relay.metered.ca:443?transport=tcp"
+            ],
+            "username": "5ac9598d6fc732ca1f56bd38",
+            "credential": "dgb7C9grxzoYZwnr"
+        }
 
-                    "stun:stun3.l.google.com:19302",
-
-                    "stun:stun4.l.google.com:19302"
-
-                ]
-            }
-
-        ]
-    }
-
+    ]
+}
 )
 
 
