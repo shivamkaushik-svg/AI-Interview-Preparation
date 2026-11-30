@@ -2,7 +2,11 @@
 # AI Interview Engine
 # ==================================
 
-from ai.question_generator import generate_ai_question
+from ai.question_generator import (
+    generate_ai_question,
+    generate_ai_mcq
+)
+
 from ai.answer_evaluator import evaluate_ai_answer
 
 
@@ -10,17 +14,36 @@ from ai.answer_evaluator import evaluate_ai_answer
 # Start Interview
 # ==================================
 
-def start_interview(subject, level):
+def start_interview(subject, level="Medium", topic=None):
     """
-    Generate interview question using Groq AI
+    Generate descriptive interview question using Groq AI
     """
 
     question = generate_ai_question(
         subject,
-        level
+        level,
+        topic
     )
 
     return question
+
+
+# ==================================
+# Start MCQ Interview
+# ==================================
+
+def start_mcq_interview(subject, level="Medium", topic=None):
+    """
+    Generate MCQ interview question using Groq AI
+    """
+
+    mcq = generate_ai_mcq(
+        subject,
+        level,
+        topic
+    )
+
+    return mcq
 
 
 # ==================================

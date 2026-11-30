@@ -1,40 +1,46 @@
-from utils.sidebar import show_sidebar
-
-show_sidebar()
-import streamlit as st
-st.set_page_config(
-    page_title="Dashboard",
-    page_icon="📊",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
-import bcrypt
 import os
+
+import bcrypt
+import streamlit as st
 from dotenv import load_dotenv
 
 from database import get_connection
+from utils.sidebar import show_sidebar
 
-# ==========================
-# Load Environment Variables
-# ==========================
+
+# ============================================================
+# LOAD ENVIRONMENT VARIABLES
+# ============================================================
 
 load_dotenv()
 
-ADMIN_SECURITY_PASSWORD = os.getenv("ADMIN_SECURITY_PASSWORD")
+ADMIN_SECURITY_PASSWORD = os.getenv(
+    "ADMIN_SECURITY_PASSWORD"
+)
 
-# ==========================
-# Page Config
-# ==========================
+
+# ============================================================
+# PAGE CONFIGURATION
+# ============================================================
 
 st.set_page_config(
     page_title="Admin Register",
     page_icon="👑",
-    layout="centered"
+    layout="centered",
+    initial_sidebar_state="expanded"
 )
 
-# ==========================
-# Title
-# ==========================
+
+# ============================================================
+# SIDEBAR
+# ============================================================
+
+show_sidebar()
+
+
+# ============================================================
+# PAGE HEADER
+# ============================================================
 
 st.title("👑 Admin Registration")
 
@@ -46,124 +52,233 @@ st.info(
     "Only authorized users can register as Admin."
 )
 
-# ==========================
-# Register Form
-# ==========================
+
+# ============================================================
+# REGISTRATION FORM
+# ============================================================
 
 name = st.text_input(
-    "Full Name"
+    "Full Name",
+    placeholder="Enter full name"
 )
 
 email = st.text_input(
-    "Email Address"
+    "Email Address",
+    placeholder="Enter email address"
 )
 
 password = st.text_input(
     "Password",
-    type="password"
+    type="password",
+    placeholder="Enter password"
 )
 
 confirm_password = st.text_input(
     "Confirm Password",
-    type="password"
+    type="password",
+    placeholder="Confirm password"
 )
 
 security_password = st.text_input(
     "Admin Security Password",
     type="password",
+    placeholder="Enter admin security password",
     help="Enter the secret security password provided by the system owner."
 )
 
-# ==========================
-# Register Button
-# ==========================
+
+# ============================================================
+# REGISTER BUTTON
+# ============================================================
 
 if st.button(
     "Create Admin Account 🚀",
     use_container_width=True
 ):
 
-    # Empty Fields
+    # --------------------------------------------------------
+    # CHECK EMPTY FIELDS
+    # --------------------------------------------------------
+
     if (
-        not name
-        or not email
+        not name.strip()
+        or not email.strip()
         or not password
         or not confirm_password
         or not security_password
     ):
 
         st.warning(
-            "Please fill all fields."
+            "⚠️ Please fill all fields."
         )
 
-    # Security Password Check
-    elif security_password != ADMIN_SECURITY_PASSWORD:
+        st.stop()
+
+
+    # --------------------------------------------------------
+    # CHECK ENVIRONMENT VARIABLE
+    # --------------------------------------------------------
+
+    if ADMIN_SECURITY_PASSWORD is None:
+
+        st.error(
+            "❌ Admin security password is not configured."
+        )
+
+        st.info(
+            "Please check the ADMIN_SECURITY_PASSWORD "
+            "value in your .env file."
+        )
+
+        st.stop()
+
+
+    # --------------------------------------------------------
+    # CHECK ADMIN SECURITY PASSWORD
+    # --------------------------------------------------------
+
+    if security_password != ADMIN_SECURITY_PASSWORD:
 
         st.error(
             "❌ Invalid Admin Security Password.\n\n"
             "You are not authorized to create an admin account."
         )
 
-    # Password Match
-    elif password != confirm_password:
+        st.stop()
+
+
+    # --------------------------------------------------------
+    # CHECK PASSWORD MATCH
+    # --------------------------------------------------------
+
+    if password != confirm_password:
 
         st.error(
-            "Passwords do not match."
+            "❌ Passwords do not match."
         )
 
-    else:
+        st.stop()
 
-        conn = get_connection()
-        cursor = conn.cursor()
 
-        # Check Existing Email
+    # --------------------------------------------------------
+    # PASSWORD LENGTH
+    # --------------------------------------------------------
+
+    if len(password) < 8:
+
+        st.error(
+            "❌ Password must contain at least 8 characters."
+        )
+
+        st.stop()
+
+
+    # --------------------------------------------------------
+    # DATABASE CONNECTION
+    # --------------------------------------------------------
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+
+    try:
+
+        # ----------------------------------------------------
+        # CHECK EXISTING EMAIL
+        # ----------------------------------------------------
+
         cursor.execute(
             """
-            SELECT *
+            SELECT id
             FROM users
-            WHERE email=?
+            WHERE email = ?
             """,
-            (email,)
+            (email.strip(),)
         )
 
-        existing = cursor.fetchone()
+        existing_user = cursor.fetchone()
 
-        if existing:
+
+        if existing_user:
 
             st.error(
-                "Email already registered."
+                "❌ Email already registered."
             )
 
-        else:
+            st.stop()
 
-            hashed_password = bcrypt.hashpw(
-                password.encode(),
-                bcrypt.gensalt()
+
+        # ----------------------------------------------------
+        # HASH PASSWORD
+        # ----------------------------------------------------
+
+        hashed_password = bcrypt.hashpw(
+            password.encode("utf-8"),
+            bcrypt.gensalt()
+        )
+
+
+        # ----------------------------------------------------
+        # CREATE ADMIN ACCOUNT
+        # ----------------------------------------------------
+
+        cursor.execute(
+            """
+            INSERT INTO users
+            (
+                full_name,
+                email,
+                password,
+                role
             )
-
-            cursor.execute(
-                """
-                INSERT INTO users
-                (
-                    full_name,
-                    email,
-                    password,
-                    role
-                )
-                VALUES(?,?,?,?)
-                """,
-                (
-                    name,
-                    email,
-                    hashed_password,
-                    "admin"
-                )
+            VALUES (?, ?, ?, ?)
+            """,
+            (
+                name.strip(),
+                email.strip(),
+                hashed_password,
+                "admin"
             )
+        )
 
-            conn.commit()
 
-            st.success(
-                "🎉 Admin account created successfully!"
-            )
+        # ----------------------------------------------------
+        # SAVE DATABASE CHANGES
+        # ----------------------------------------------------
+
+        conn.commit()
+
+
+        # ----------------------------------------------------
+        # SUCCESS
+        # ----------------------------------------------------
+
+        st.success(
+            "🎉 Admin account created successfully!"
+        )
+
+        st.info(
+            f"Admin account created for: {email.strip()}"
+        )
+
+
+    except Exception as e:
+
+        # ----------------------------------------------------
+        # ROLLBACK IF ERROR
+        # ----------------------------------------------------
+
+        conn.rollback()
+
+        st.error(
+            f"❌ Admin registration failed: {e}"
+        )
+
+
+    finally:
+
+        # ----------------------------------------------------
+        # CLOSE DATABASE
+        # ----------------------------------------------------
 
         conn.close()
